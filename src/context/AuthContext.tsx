@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 import { supabase, auth, profiles, UserProfile, AuthUser } from '../lib/supabase';
+import { computeQuota, Quota } from '../lib/plans';
 
 interface AuthContextType {
   user: AuthUser | null;
@@ -15,6 +16,8 @@ interface AuthContextType {
   refreshProfile: () => Promise<void>;
   canSubmitForm: boolean;
   checkCanSubmit: () => Promise<void>;
+  quota: Quota;
+  refreshQuota: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -24,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [canSubmitForm, setCanSubmitForm] = useState(true);
+  const [quota, setQuota] = useState<Quota>(() => computeQuota(null));
 
   // Load initial session
   useEffect(() => {
@@ -69,7 +73,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await profiles.getProfile(userId);
     if (!error && data) {
       setProfile(data);
+      setQuota(computeQuota(data));
+      await loadQuota();
       await checkCanSubmit(userId);
+    }
+  }, []);
+
+  // Server-side daily quota (falls back to the profile snapshot)
+  const loadQuota = useCallback(async () => {
+    const { data, error } = await profiles.getQuota();
+    if (!error && data) {
+      const remaining = data.limit === null ? null : Math.max(0, data.limit - data.used);
+      setQuota({
+        plan: data.plan,
+        used: data.used,
+        limit: data.limit,
+        remaining,
+        unlimited: data.limit === null,
+        expired: false,
+        expiresAt: data.plan_expires_at ?? null,
+      });
+      setCanSubmitForm(data.limit === null || data.used < data.limit);
     }
   }, []);
 
@@ -100,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null);
       setProfile(null);
       setCanSubmitForm(true);
+      setQuota(computeQuota(null));
     }
     return { error };
   };
@@ -128,6 +153,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await loadProfile(user.id);
   };
 
+  const refreshQuota = async () => {
+    if (!user) return;
+    await loadQuota();
+  };
+
   return (
     <AuthContext.Provider value={{
       user,
@@ -143,6 +173,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshProfile,
       canSubmitForm,
       checkCanSubmit: () => checkCanSubmit(),
+      quota,
+      refreshQuota,
     }}>
       {children}
     </AuthContext.Provider>

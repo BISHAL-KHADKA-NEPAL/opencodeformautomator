@@ -3,7 +3,9 @@ import { Link, Loader2, AlertCircle, LayoutList, FileQuestion, Code, Copy, Check
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from './context/AuthContext';
 import { UserMenu, AuthForm } from './components/AuthForms';
+import { Pricing, RedeemCodeForm } from './components/Pricing';
 import { profiles } from './lib/supabase';
+import { formatDate, limitText, planName } from './lib/plans';
 
 interface FormSection {
   id?: string | number;
@@ -651,7 +653,7 @@ const generateClientPersonas = (questions: any[], count: number, language: strin
 };
 
 export default function App() {
-  const { user, profile, loading: authLoading, canSubmitForm } = useAuth();
+  const { user, profile, loading: authLoading, canSubmitForm, quota, refreshProfile } = useAuth();
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1206,16 +1208,23 @@ export default function App() {
 
   const handleSubmitAllResponses = async () => {
     if (generatedUrls.length === 0) return;
-    
-    // Check monthly form limit for authenticated users
-    if (user && profile) {
-      const remaining = (profile.monthly_form_limit || 100) - (profile.forms_submitted_this_month || 0);
+
+    if (!user) {
+      setError('Please sign in to submit responses. Free accounts get 10 submissions per day.');
+      setAuthMode('signin');
+      setShowAuthModal(true);
+      return;
+    }
+
+    // Daily quota check (server enforces it again per submission)
+    const remaining = quota.remaining;
+    if (remaining !== null) {
       if (remaining <= 0) {
-        setError('Monthly form limit reached. Please upgrade your plan or wait for next month.');
+        setError(`Daily limit reached: ${quota.used}/${quota.limit} submissions used on the ${planName(quota.plan)} plan. Upgrade for a higher limit, or try again after midnight.`);
         return;
       }
       if (generatedUrls.length > remaining) {
-        setError(`You have ${remaining} submissions remaining this month, but tried to submit ${generatedUrls.length}. Please reduce the number or upgrade.`);
+        setError(`You have ${remaining} of ${quota.limit} daily submissions left on the ${planName(quota.plan)} plan, but selected ${generatedUrls.length}. Reduce the batch or upgrade your plan.`);
         return;
       }
     }
@@ -1224,6 +1233,7 @@ export default function App() {
     setSubmitSuccess(null);
     setError(null);
     setSubmittingStatuses({});
+    let quotaExhausted = false;
 
     // Ensure all target URLs are in auto-submission format using verified inclusive pageHistory
     const autoSubmitUrls = generatedUrls.map(u => 
@@ -1255,13 +1265,16 @@ export default function App() {
         if (res.ok && data?.success) {
           successCount++;
           setSubmittingStatuses(prev => ({ ...prev, [i]: 'success' }));
-          // Increment forms submitted count for authenticated users
-          if (user) {
-            try {
-              await profiles.incrementFormsSubmitted(user.id);
-            } catch (err) {
-              console.warn('Failed to increment forms submitted count:', err);
+          // Consume one unit from today's server-side quota
+          try {
+            const { data: quotaResult, error: quotaError } = await profiles.consumeSubmission();
+            if (!quotaError && quotaResult && !quotaResult.allowed) {
+              quotaExhausted = true;
+              lastFailReason = `Daily limit of ${quotaResult.limit} submissions reached on the ${planName(quotaResult.plan)} plan.`;
+              break;
             }
+          } catch (err) {
+            console.warn('Failed to record submission against quota:', err);
           }
         } else {
           failCount++;
@@ -1289,8 +1302,13 @@ export default function App() {
 
     setIsSubmittingAll(false);
     setSubmitProgress(null);
+    await refreshProfile();
 
-    if (successCount === total) {
+    if (quotaExhausted) {
+      setSubmitSuccess(`Submitted ${successCount} of ${total} responses before the daily limit was reached.`);
+      setError(`${lastFailReason} Upgrade your plan or continue tomorrow.`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (successCount === total) {
       setSubmitSuccess(`Successfully submitted all ${successCount} form responses to Google Forms!`);
       setPersonas([]);
       setGeneratedUrls([]);
@@ -1308,14 +1326,17 @@ export default function App() {
   };
 
   const handleSubmitSingleResponse = async (index: number, originalUrl: string) => {
-    // Check monthly form limit for authenticated users
-    if (user && profile) {
-      const remaining = (profile.monthly_form_limit || 100) - (profile.forms_submitted_this_month || 0);
-      if (remaining <= 0) {
-        setError('Monthly form limit reached. Please upgrade your plan or wait for next month.');
-        setSubmittingStatuses(prev => ({ ...prev, [index]: 'error' }));
-        return;
-      }
+    if (!user) {
+      setError('Please sign in to submit responses. Free accounts get 10 submissions per day.');
+      setAuthMode('signin');
+      setShowAuthModal(true);
+      return;
+    }
+
+    if (quota.remaining !== null && quota.remaining <= 0) {
+      setError(`Daily limit reached: ${quota.used}/${quota.limit} submissions used on the ${planName(quota.plan)} plan. Upgrade or try again after midnight.`);
+      setSubmittingStatuses(prev => ({ ...prev, [index]: 'error' }));
+      return;
     }
 
     setSubmittingStatuses(prev => ({ ...prev, [index]: 'loading' }));
@@ -1331,13 +1352,15 @@ export default function App() {
 
       if (res.ok && data?.success) {
         setSubmittingStatuses(prev => ({ ...prev, [index]: 'success' }));
-        // Increment forms submitted count for authenticated users
-        if (user) {
-          try {
-            await profiles.incrementFormsSubmitted(user.id);
-          } catch (err) {
-            console.warn('Failed to increment forms submitted count:', err);
+        // Consume one unit from today's server-side quota
+        try {
+          const { data: quotaResult } = await profiles.consumeSubmission();
+          if (quotaResult && !quotaResult.allowed) {
+            setError(`Response recorded, but the daily limit of ${quotaResult.limit} is now reached on the ${planName(quotaResult.plan)} plan.`);
           }
+          await refreshProfile();
+        } catch (err) {
+          console.warn('Failed to record submission against quota:', err);
         }
       } else {
         setSubmittingStatuses(prev => ({ ...prev, [index]: 'error' }));
@@ -1430,7 +1453,10 @@ export default function App() {
             </svg>
             <span>Form Automator</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
+            <a href="#pricing" className="text-[13px] text-[#555] hover:text-[#111] transition-colors hidden sm:inline">
+              Pricing
+            </a>
             <UserMenu 
               onProfileClick={() => setShowProfileModal(true)}
               onSignInClick={() => { setAuthMode('signin'); setShowAuthModal(true); }}
@@ -2094,9 +2120,20 @@ export default function App() {
           )}
         </AnimatePresence>
 
+        {/* Pricing */}
+        <Pricing
+          onRequireAuth={() => {
+            setAuthMode('signin');
+            setShowAuthModal(true);
+          }}
+        />
+
         {/* Footer */}
         <footer className="mt-14 pt-4 border-t border-[#ddd] text-center text-[11px] text-[#888]">
           <p>Google Form Automator</p>
+          <p className="mt-1">
+            Plans &amp; billing: <a href={`mailto:bishalbounce@gmail.com`} className="text-[#2b3cff] hover:underline">bishalbounce@gmail.com</a>
+          </p>
         </footer>
       </div>
       
@@ -2269,46 +2306,76 @@ export default function App() {
               <div className="p-4 bg-[#f7f7f5] border border-[#e3e3e3] rounded-lg">
                 <h3 className="font-semibold text-[#111] mb-3 flex items-center gap-2">
                   <Shield className="w-4 h-4 text-[#2b3cff]" />
-                  Subscription
+                  Plan &amp; daily usage
                 </h3>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#555]">Current Plan</span>
+                  <span className="text-[#555]">Current plan</span>
                   <span className={`px-3 py-1 text-sm font-semibold rounded-full ${
-                    profile?.subscription_tier === 'free' ? 'bg-[#f3f4f6] text-[#6b7280]' :
-                    profile?.subscription_tier === 'pro' ? 'bg-[#dbeafe] text-[#2563eb]' :
+                    quota.plan === 'free' ? 'bg-[#f3f4f6] text-[#6b7280]' :
+                    quota.plan === 'pro' ? 'bg-[#dbeafe] text-[#2563eb]' :
                     'bg-[#f3e8ff] text-[#9333ea]'
                   }`}>
-                    {(profile?.subscription_tier || 'FREE').toUpperCase()}
+                    {planName(quota.plan).toUpperCase()}
                   </span>
                 </div>
-                {profile?.subscription_tier === 'free' && (
-                  <button className="mt-3 w-full text-sm text-[#2b3cff] hover:underline">Upgrade to Pro</button>
+
+                {quota.plan !== 'free' && quota.expiresAt && (
+                  <p className="text-xs text-[#888] mt-2">
+                    {quota.expired ? 'Expired' : 'Valid until'} {formatDate(quota.expiresAt)}
+                  </p>
+                )}
+
+                <div className="mt-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[#555]">Submitted today</span>
+                    <span className="font-semibold text-[#111]">
+                      {quota.used} / {quota.unlimited ? '∞' : quota.limit}
+                    </span>
+                  </div>
+                  {!quota.unlimited && (
+                    <div className="w-full h-2 bg-[#e3e3e3] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[#2b3cff] rounded-full transition-all duration-300"
+                        style={{
+                          width: `${Math.min(100, ((quota.limit || 1) > 0 ? (quota.used / (quota.limit || 1)) * 100 : 0))}%`
+                        }}
+                      />
+                    </div>
+                  )}
+                  <p className="text-xs text-[#888] mt-1">
+                    {quota.unlimited ? 'Unlimited submissions on Pro' : `Resets at midnight · ${limitText(quota.limit)}`}
+                  </p>
+                </div>
+
+                {quota.plan === 'free' && (
+                  <button
+                    onClick={() => {
+                      setShowProfileModal(false);
+                      setTimeout(() => document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' }), 50);
+                    }}
+                    className="mt-3 w-full text-sm text-[#2b3cff] hover:underline"
+                  >
+                    Compare plans &amp; upgrade
+                  </button>
                 )}
               </div>
 
-              {profile && (
-                <div className="p-4 bg-[#f7f7f5] border border-[#e3e3e3] rounded-lg">
-                  <h3 className="font-semibold text-[#111] mb-3 flex items-center gap-2">
-                    <FileQuestion className="w-4 h-4 text-[#2b3cff]" />
-                    Monthly Usage
-                  </h3>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[#555]">Forms Submitted</span>
-                    <span className="font-semibold text-[#111]">
-                      {profile.forms_submitted_this_month || 0} / {profile.monthly_form_limit || 100}
-                    </span>
-                  </div>
-                  <div className="w-full h-2 bg-[#e3e3e3] rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[#2b3cff] rounded-full transition-all duration-300"
-                      style={{
-                        width: `${Math.min(100, ((profile.forms_submitted_this_month || 0) / (profile.monthly_form_limit || 100)) * 100)}%`
-                      }}
-                    />
-                  </div>
-                  <p className="text-xs text-[#888] mt-1">Resets on 1st of each month</p>
-                </div>
-              )}
+              <div className="p-4 bg-[#f7f7f5] border border-[#e3e3e3] rounded-lg">
+                <h3 className="font-semibold text-[#111] mb-3 flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-[#2b3cff]" />
+                  Redeem access code
+                </h3>
+                <p className="text-xs text-[#666] mb-3">
+                  Received a code by email? Activate Standard or Pro here.
+                </p>
+                <RedeemCodeForm
+                  onRequireAuth={() => {
+                    setShowProfileModal(false);
+                    setAuthMode('signin');
+                    setShowAuthModal(true);
+                  }}
+                />
+              </div>
 
               <div className="p-4 bg-[#f7f7f5] border border-[#e3e3e3] rounded-lg">
                 <h3 className="font-semibold text-[#111] mb-3 flex items-center gap-2">

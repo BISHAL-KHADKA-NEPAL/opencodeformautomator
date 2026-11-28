@@ -63,3 +63,38 @@ npm run dev      # Starts Express + Vite on port 3000
 npm run lint     # TypeScript check (tsc --noEmit)
 npm run build    # Production bundle (dist/)
 ```
+
+---
+
+## Plans, daily quotas & access codes
+
+| Plan | Daily submissions | How to get it |
+|---|---|---|
+| Free | 10 | Automatic on sign-up |
+| Standard | 100 | Email **bishalbounce@gmail.com** from your account address → receive an access code → redeem it in the Pricing section or Profile modal |
+| Pro | Unlimited | Same flow as Standard |
+
+Plans are stored on `user_profiles` (`plan`, `daily_limit`, `plan_expires_at`) and counted per day with `submissions_today` / `submissions_date`.
+
+### One-time Supabase setup
+
+Run `supabase-schema.sql` first (if you have not), then run `supabase-pricing.sql` in the SQL editor. The pricing migration adds:
+
+- `plan`, `daily_limit`, `submissions_today`, `submissions_date`, `plan_expires_at`, `is_admin` on `user_profiles`
+- `access_codes` table (RLS: admins only)
+- `redeem_access_code(code)`, `get_my_quota()`, `consume_submission()` RPCs
+- a trigger that stops normal users from granting themselves a paid plan
+- `is_admin = true` for **bishalbounce@gmail.com** (change the email at the bottom of the file if needed)
+
+### Admin console
+
+Open **`/admin`**. Sign in with the admin account; the console lets you:
+
+- generate Standard/Pro codes in bulk (duration, max uses, note)
+- copy, disable or delete codes
+- see which user redeemed each code
+- set a user's plan directly or give a custom daily limit
+
+### Where the prices live
+
+`src/lib/plans.ts` — `PLANS` is the single source of truth for prices, limits and marketing copy shown on the landing page, the upgrade dialog and the profile modal.
