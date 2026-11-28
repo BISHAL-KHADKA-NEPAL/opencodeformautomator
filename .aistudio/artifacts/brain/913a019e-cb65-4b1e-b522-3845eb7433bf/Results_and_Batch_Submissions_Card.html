@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results and Batch Submissions Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f2f2f0;
+      --blue: #2b3cff;
+      --blue-hover: #1f2ed6;
+      --border: #cfcfcf;
+      --info-bg: #eef0ff;
+      --info-border: #c9cfff;
+      --type-bg: #e8ebff;
+    }
+    * { box-sizing: border-box; border-radius: 0 !important; }
+    body {
+      margin: 0;
+      padding: 32px;
+      background: var(--bg);
+      font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+      color: #111111;
+      -webkit-font-smoothing: antialiased;
+    }
+    .batch-card {
+      max-width: 1050px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 24px;
+    }
+    .batch-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .batch-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #111111;
+      font-family: ui-monospace, monospace;
+      letter-spacing: 0.05em;
+    }
+    .batch-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-cta-sm {
+      background: var(--blue); color: #ffffff; border: 0; font-family: inherit;
+      font-size: 12px; font-weight: 600; padding: 6px 14px;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .btn-cta-sm:hover { background: var(--blue-hover); }
+    .btn-ghost-sm {
+      background: #ffffff; color: #111111; border: 1px solid var(--border); font-family: inherit;
+      font-size: 12px; font-weight: 500; padding: 6px 12px;
+      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    }
+    .btn-ghost-sm:hover { border-color: var(--blue); color: var(--blue); }
+
+    .progress-box {
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 12px;
+    }
+    .progress-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 500; color: #111111; margin-bottom: 8px;
+    }
+    .progress-msg { display: flex; align-items: center; gap: 8px; }
+    .progress-pct { font-family: ui-monospace, monospace; color: var(--blue); }
+    .progress-track { width: 100%; height: 6px; background: rgba(201, 207, 255, 0.5); overflow: hidden; }
+    .progress-fill { height: 6px; background: var(--blue); }
+    .progress-note { margin: 8px 0 0; font-size: 11px; color: #666666; }
+
+    .rows-list { display: flex; flex-direction: column; gap: 10px; }
+    .response-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px; background: #ffffff; border: 1px solid var(--border);
+    }
+    .response-row:hover { border-color: #888888; }
+    .row-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .row-title { font-size: 12px; font-weight: 600; color: #111111; }
+    .row-badge {
+      font-size: 10px; font-family: ui-monospace, monospace;
+      color: var(--blue); background: var(--type-bg); padding: 2px 6px;
+    }
+    .btn-row-status {
+      background: #ffffff; color: #333333; border: 1px solid var(--border); font-family: inherit;
+      font-size: 12px; font-weight: 500; padding: 4px 10px;
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+    }
+    .btn-row-status.submitted { color: #16a34a; opacity: 0.75; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; }
+  </style>
+</head>
+<body>
+  <div class="batch-card">
+    <div class="batch-header">
+      <h3 class="batch-title">AUTO-SUBMISSION RESPONSES (3)</h3>
+      <div class="batch-actions">
+        <button class="btn-cta-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span>Submit All Responses</span>
+        </button>
+        <button class="btn-ghost-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <span>Copy All</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-top">
+        <span class="progress-msg">
+          <svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2b3cff" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          Pausing to respect Google anti-spam pacing... (2/3)
+        </span>
+        <span class="progress-pct">67%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width: 67%;"></div>
+      </div>
+      <p class="progress-note">
+        * Including ~1.2s delay between submissions to respect Google anti-spam &amp; rate limiting guidelines.
+      </p>
+    </div>
+
+    <div class="rows-list">
+      <div class="response-row">
+        <div class="row-info">
+          <span class="row-title">Response #1 • Aarav Sharma</span>
+          <span class="row-badge">The Innovator / Power User</span>
+        </div>
+        <button class="btn-row-status submitted">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Submitted</span>
+        </button>
+      </div>
+
+      <div class="response-row">
+        <div class="row-info">
+          <span class="row-title">Response #2 • Elena Vance</span>
+          <span class="row-badge">The Time-Starved Professional</span>
+        </div>
+        <button class="btn-row-status">
+          <svg class="spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2b3cff" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          <span>Sending...</span>
+        </button>
+      </div>
+
+      <div class="response-row">
+        <div class="row-info">
+          <span class="row-title">Response #3 • Kenji Sato</span>
+          <span class="row-badge">The Pragmatic Middle</span>
+        </div>
+        <button class="btn-row-status">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span>Submit</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

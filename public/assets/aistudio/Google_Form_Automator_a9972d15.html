@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Google Form Automator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2b3cff;--glow:#5d6dff;--ink:#07071a;--bg:#f2f2f0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);font-family:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;color:#111}
+.wrap{max-width:1100px;margin:0 auto;padding:6px 16px 30px}
+nav{background:#fff;border:1px solid #e3e3e3;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;margin-bottom:10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:500;font-size:17px;color:#111}
+button{font:inherit;cursor:pointer}
+.cta{background:var(--blue);color:#fff;font:600 13px "Inter Tight",sans-serif;padding:10px 16px;border:0}
+.cta:hover{background:#1f2ed6}
+.ghost{background:#fff;color:#111;border:1px solid #cfcfcf;font:500 13px "Inter Tight",sans-serif;padding:9px 14px}
+.ghost:hover{border-color:var(--blue);color:var(--blue)}
+.hero{position:relative;background:var(--ink);color:#fff;overflow:hidden;text-align:center;padding:90px 20px 80px}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero>*:not(canvas){position:relative;z-index:1}
+.badge{display:inline-block;border:1px solid #3340c9;background:rgba(40,50,160,.18);padding:6px 12px;font-size:11px;color:#c9cdf5}
+h1{font-weight:400;font-size:clamp(42px,8vw,84px);letter-spacing:-.035em;line-height:1;margin:40px 0 0}
+h1 span{color:var(--glow);text-shadow:0 0 36px rgba(93,109,255,.65)}
+.sub{max-width:500px;margin:28px auto 0;font-size:15.5px;line-height:1.6;color:#d3d4e4}
+.go{display:flex;gap:10px;max-width:660px;margin:36px auto 0}
+.go input{flex:1;min-width:0;background:rgba(10,10,24,.85);color:#fff;border:1px solid #4a4b5c;padding:14px 16px;font:14px "Inter Tight",sans-serif}
+.go input:focus{outline:0;border-color:#8a8cff}.go input.er{border-color:#ff6b6b}
+.go button{background:#fff;color:#111;border:1px solid #fff;font-weight:500;font-size:13px;padding:0 22px}
+.sec{margin-top:44px}
+.sec>h2,.hd{display:flex;align-items:center;gap:10px;font-weight:400;font-size:clamp(24px,3.4vw,32px);letter-spacing:-.03em;margin:0 0 14px}
+.sec h2 em{font-style:normal;color:var(--blue)}
+.n{font:11px ui-monospace,monospace;background:#e8ebff;color:var(--blue);padding:3px 8px;letter-spacing:0}
+.hd small{font:10px ui-monospace,monospace;color:#888;letter-spacing:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.card{border:1px solid #cfcfcf;background:#fff}
+.tw{overflow:auto;max-height:220px}.tw.open{max-height:none}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}
+th{text-align:left;font:9px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#888;padding:14px 18px;border-bottom:1px solid #e3e3e3;background:#f7f7f5;position:sticky;top:0}
+td{padding:14px 18px;border-bottom:1px solid #eee;vertical-align:middle;color:#444}
+td b{color:#111;font-weight:500}.empty{text-align:center;color:#888;padding:30px}
+.ty{background:#e8ebff;color:var(--blue);font:10px ui-monospace,monospace;padding:3px 8px}
+.op{display:inline-block;border:1px solid #d8d8d4;background:#f7f7f5;color:#555;font-size:11px;padding:3px 8px;margin:0 5px 5px 0}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid #e3e3e3;background:#f7f7f5;font-size:11px;color:#777}
+.bar button{background:none;border:0;color:var(--blue);font-weight:600;font-size:12px}
+.modes{display:flex;border:1px solid #cfcfcf;background:#fff;padding:2px}
+.modes button{background:none;border:0;color:#666;padding:8px 14px;font-size:12px}
+.modes button.on{background:var(--blue);color:#fff;font-weight:600}
+.box{padding:26px;font-size:13px;color:#555}
+.box label{display:block;font-weight:500;color:#111;margin-bottom:10px}
+.box select,.box input{background:#fff;border:1px solid #cfcfcf;padding:12px;font:14px "Inter Tight",sans-serif;color:#111}
+.box select{min-width:220px}.box input{width:180px}
+.fr{display:flex;gap:12px;flex-wrap:wrap}
+.note{background:#eef0ff;border:1px solid #c9cfff;padding:12px 14px;font-size:12px;line-height:1.55;color:#333;margin:22px 0}
+.note a{color:var(--blue);font-weight:600}
+.st{margin-top:14px}
+footer{text-align:center;font-size:11px;color:#888;margin-top:50px;padding-top:18px;border-top:1px solid #ddd}
+.mo{position:fixed;inset:0;background:rgba(7,7,26,.7);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.mb{background:#fff;width:min(100%,440px);padding:34px 36px;position:relative;border-top:3px solid var(--blue)}
+.mb h3{font-weight:500;font-size:24px;letter-spacing:-.02em;text-align:center;margin:0 0 22px}
+.mb label{display:block;font-size:12px;font-weight:500;color:#555;margin:14px 0 6px}
+.mb input{width:100%;border:1px solid #cfcfcf;padding:13px;font:14px "Inter Tight",sans-serif}
+.mb .cta{width:100%;margin-top:22px;padding:14px}.mb .ghost{width:100%;padding:13px}
+.or{text-align:center;color:#999;font-size:12px;margin:16px 0}
+.x{position:absolute;right:14px;top:10px;background:none;border:0;font-size:24px;color:#888}
+:focus-visible{outline:2px solid #8a8cff;outline-offset:2px}
+@media(max-width:640px){.go{flex-direction:column}.go button{padding:14px}.mb{padding:28px 20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo"><svg width="22" height="20" viewBox="0 0 22 20" fill="#2b3cff"><path d="M0 4 5 0h17v7H9l-4 3H0zM22 16l-5 4H0v-7h13l4-3h5z"/></svg>Form Automator</div>
+    <button class="cta" id="sg">Sign In</button>
+  </nav>
+  <section class="hero">
+    <canvas id="bg" aria-hidden="true"></canvas>
+    <div class="badge">Survey automation</div>
+    <h1>Google Form <span>Automator.</span></h1>
+    <p class="sub">Automate Google Form submissions with realistic survey personas, pre-filled links, and instant batch responses in seconds.</p>
+    <div class="go"><input id="url" placeholder="Paste Google Form Link here..." aria-label="Google Form link"><button id="ex">Extract Data</button></div>
+  </section>
+
+  <div id="res" hidden>
+    <section class="sec"><h2>Form Sections <span class="n">0</span></h2>
+      <div class="card"><div class="tw"><table><tr><th>Section ID</th><th>Title</th><th>Description</th></tr><tr><td colspan="3" class="empty">No sections found in this form.</td></tr></table></div></div></section>
+
+    <section class="sec"><div class="row"><h2 class="hd" style="margin:0">Form Questions <span class="n">35</span><small>(Showing 4 of 35)</small></h2><button class="ghost" id="e1">Expand All (35 Questions) ⌄</button></div>
+      <div class="card" style="margin-top:14px"><div class="tw" id="qw"><table><tr><th>Section</th><th>Title</th><th>Type</th><th>Options</th></tr><tbody id="qb"></tbody></table></div><div class="bar"><span>Showing first 4 questions of 35 total.</span><button id="e2">Expand All ⌄</button></div></div></section>
+
+    <section class="sec"><div class="row"><h2 class="hd" style="margin:0">Persona-Based <em>Generator</em></h2>
+      <div class="row" style="gap:10px"><div class="modes"><button class="on" id="m1">Persona Generator</button><button id="m2">Direct Random Responses</button></div><button class="ghost" id="cm">Compare Modes</button></div></div>
+      <div class="card box" id="p1" style="margin-top:14px"><label>Response Language &amp; Tone (For Open-Ended Texts)</label><select><option>English (Default)</option><option>Nepali</option><option>Hindi</option></select>
+        <div class="note"><b>Persona Generator:</b> Uses advanced models to create realistic, coherent user profiles (archetypes, demographics) and answers survey questions consistently as that persona. <a href="#">Requires Premium Access.</a></div>
+        <label>How many personas to create?</label><div class="fr"><input type="number" value="5" min="1" max="50"><button class="cta gen">Generate Personas</button></div></div>
+      <div class="card box" id="p2" style="margin-top:14px" hidden><div class="note" style="margin-top:0"><b>Direct Random Responses:</b> Fills every question with a random valid option. Fast, and no persona is needed.</div>
+        <label>How many responses to send?</label><div class="fr"><input type="number" value="10" min="1" max="500"><button class="cta gen">Generate Responses</button></div></div>
+      <div class="note st" id="st" hidden></div></section>
+  </div>
+  <footer>Google Form Automator</footer>
+</div>
+
+<div class="mo" id="mo" hidden><div class="mb"><button class="x" id="cl" aria-label="Close">×</button><h3>Sign In / Create Account</h3>
+  <label>Email</label><input type="email" placeholder="you@example.com"><label>Password</label><input type="password" placeholder="••••••••">
+  <button class="cta" id="co">Continue</button><div class="or">Or</div><button class="ghost" id="gu">Continue as Guest</button></div></div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  // textured background, same style as the NeptaSolutions hero
+  var cv=$('bg'),cx=cv.getContext('2d'),chars=' .:-=+*#%@',cw=9,ch=13,bl=[[.9,.15,170,1],[.1,.7,110,.7],[.5,.9,260,.12],[.6,.1,140,.3]];
+  function draw(){var w=cv.width=cv.clientWidth,h=cv.height=cv.clientHeight;cx.font='9px ui-monospace,Menlo,monospace';cx.textBaseline='top';
+    for(var y=0;y<h;y+=ch)for(var x=0;x<w;x+=cw){var v=.04+Math.random()*.05;
+      for(var i=0;i<bl.length;i++){var b=bl[i],dx=x-b[0]*w,dy=y-b[1]*h,d=Math.sqrt(dx*dx+dy*dy);if(d<b[2])v+=b[3]*(1-d/b[2])*(.5+Math.random()*.7)}
+      v=Math.min(v,1);var c=chars[Math.floor(v*(chars.length-1))];if(c===' ')continue;
+      cx.fillStyle='rgba('+Math.round(40+v*120)+','+Math.round(70+v*130)+',255,'+(.12+v*.85)+')';cx.fillText(c,x,y)}}
+  draw();var t;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(draw,150)});
+
+  var Q=[['What is your current level of study?','multiple_choice',['First Year','Second Year','Third Year','Fourth Year','Postgraduate']],['What is your field of study?','dropdown',['Business / Management','Computer Science / IT','Engineering','Science','Arts / Humanities','Social Science','Medicine / Health','Law','Other']],['How often do you use the internet for academic purposes?','multiple_choice',['Several times a day','Once a day','Several times a week','Once a week','Rarely']],['Which device do you mostly use for online learning?','multiple_choice',['Laptop','Smartphone','Tablet','Desktop']]];
+  $('qb').innerHTML=Q.map(function(r){return '<tr><td>-</td><td style="max-width:210px"><b>'+r[0]+'</b></td><td><span class="ty">'+r[1]+'</span></td><td>'+r[2].map(function(o){return '<span class="op">'+o+'</span>'}).join('')+'</td></tr>'}).join('');
+  function st(m){var s=$('st');s.hidden=false;s.textContent=m}
+  $('ex').onclick=function(){var u=$('url'),b=$('ex');if(!u.value.trim()){u.classList.add('er');u.placeholder='Paste a Google Form link first';return}
+    u.classList.remove('er');b.textContent='Extracting…';setTimeout(function(){b.textContent='Extract Data';$('res').hidden=false;$('res').scrollIntoView({behavior:'smooth'});st('Preview: this shows sample form data. Connect the tool backend to extract and submit your own form.')},700)};
+  var o=false;function ex(){o=!o;$('qw').classList.toggle('open',o);$('e2').textContent=o?'Collapse ⌃':'Expand All ⌄'}$('e1').onclick=ex;$('e2').onclick=ex;
+  function md(a){$('m1').classList.toggle('on',a);$('m2').classList.toggle('on',!a);$('p1').hidden=!a;$('p2').hidden=a}$('m1').onclick=function(){md(true)};$('m2').onclick=function(){md(false)};
+  $('cm').onclick=function(){st('Persona Generator: consistent, realistic profiles per response (premium). Direct Random: quick random answers with no profile.')};
+  document.querySelectorAll('.gen').forEach(function(b){b.onclick=function(){st('Preview only: this is the interface. Connect the tool backend to generate and submit responses.')}});
+  var so=false,sg=$('sg'),mo=$('mo');function cm(){mo.hidden=true}function lg(){so=true;sg.textContent='Sign Out';cm()}
+  sg.onclick=function(){if(so){so=false;sg.textContent='Sign In'}else mo.hidden=false};$('cl').onclick=cm;$('co').onclick=lg;$('gu').onclick=lg;mo.onclick=function(e){if(e.target===mo)cm()};document.addEventListener('keydown',function(e){if(e.key==='Escape')cm()});
+})();
+</script>
+</body>
+</html>

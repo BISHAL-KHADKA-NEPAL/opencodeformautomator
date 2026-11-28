@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f2f2f0;
+  --blue: #2b3cff;
+  --blue-hover: #1f2ed6;
+  --glow: #5d6dff;
+  --ink: #07071a;
+  --card: #ffffff;
+  --border: #cfcfcf;
+  --border-light: #e3e3e3;
+  --subtle: #f7f7f5;
+  --text-primary: #111111;
+  --text-body: #555555;
+  --text-muted: #888888;
+  --info-bg: #eef0ff;
+  --info-border: #c9cfff;
+  --chip-bg: #f7f7f5;
+  --chip-border: #d8d8d4;
+  --chip-text: #555555;
+  --type-badge-bg: #e8ebff;
+  --type-badge-text: #2b3cff;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  font-family: "Inter Tight", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* NO rounded corners anywhere. All buttons, inputs, cards, tags and modals are square */
+*, *::before, *::after {
+  border-radius: 0 !important;
+}
+
+.btn-cta {
+  background-color: var(--blue);
+  color: #ffffff;
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 600;
+  border: 0;
+  transition: background-color 0.15s ease;
+}
+.btn-cta:hover {
+  background-color: var(--blue-hover);
+}
+
+.btn-ghost {
+  background-color: #ffffff;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+.btn-ghost:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}

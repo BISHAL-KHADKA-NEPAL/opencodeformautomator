@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scene 5 — Responses</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --scene-bg: #F6F5F1;
+      --blue: #2b3cff;
+      --green: #16a34a;
+      --border: #d4d3ce;
+      --ink: #111111;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 48px 32px;
+      background-color: var(--scene-bg);
+      font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .board {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 44px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* =========================================================
+       #10 answer-row x3 (900 x 150)
+    ========================================================= */
+    .answer-row {
+      width: 900px;
+      height: 150px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 0 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      box-shadow: 0 12px 30px rgba(17, 17, 17, 0.05);
+    }
+
+    .ar-left {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Radio circle */
+    .radio-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid var(--blue);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .radio-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    /* Answer text slot */
+    .answer-text {
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #111111;
+    }
+
+    /* Tick square */
+    .tick-square {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: #ecfdf3;
+      border: 1.5px solid #86efac;
+      display: grid;
+      place-items: center;
+      color: var(--green);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       #11 initial-chips x3 (~pill)
+    ========================================================= */
+    .chips-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .initial-chip {
+      height: 52px;
+      padding: 0 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      box-shadow: 0 6px 16px rgba(17, 17, 17, 0.06);
+    }
+
+    .chip-sk {
+      background: #e8ebff;
+      color: #2b3cff;
+      border: 1.5px solid #c9cfff;
+    }
+
+    .chip-dr {
+      background: #ecfdf3;
+      color: #15803d;
+      border: 1.5px solid #bbf7d0;
+    }
+
+    .chip-ao {
+      background: #07071a;
+      color: #ffffff;
+      border: 1.5px solid #2b3cff;
+    }
+
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <!-- #10 answer-row x3 (900x150) -->
+    <div class="stack">
+      <div id="answer-row-1" class="answer-row">
+        <div class="ar-left">
+          <div class="radio-circle" data-slot="radio"><div class="radio-dot"></div></div>
+          <div class="answer-text" data-slot="answer-text">Excellent</div>
+        </div>
+        <div class="tick-square" data-slot="tick-square">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+      </div>
+
+      <div id="answer-row-2" class="answer-row">
+        <div class="ar-left">
+          <div class="radio-circle" data-slot="radio"><div class="radio-dot"></div></div>
+          <div class="answer-text" data-slot="answer-text">4 / 5</div>
+        </div>
+        <div class="tick-square" data-slot="tick-square">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+      </div>
+
+      <div id="answer-row-3" class="answer-row">
+        <div class="ar-left">
+          <div class="radio-circle" data-slot="radio"><div class="radio-dot"></div></div>
+          <div class="answer-text" data-slot="answer-text">Strongly agree</div>
+        </div>
+        <div class="tick-square" data-slot="tick-square">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- #11 initial-chips x3 -->
+    <div class="chips-row">
+      <div id="initial-chip-sk" class="initial-chip chip-sk">
+        <span class="chip-dot"></span><span>SK</span>
+      </div>
+      <div id="initial-chip-dr" class="initial-chip chip-dr">
+        <span class="chip-dot"></span><span>DR</span>
+      </div>
+      <div id="initial-chip-ao" class="initial-chip chip-ao">
+        <span class="chip-dot"></span><span>AO</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

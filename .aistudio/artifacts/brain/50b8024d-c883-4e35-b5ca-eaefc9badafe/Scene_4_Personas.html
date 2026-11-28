@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scene 4 — Personas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --scene-bg: #F6F5F1;
+      --blue: #2b3cff;
+      --border: #d4d3ce;
+      --ink: #111111;
+      --muted: #666666;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 48px 32px;
+      background-color: var(--scene-bg);
+      font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    /* =========================================================
+       #9 persona-card x3 (900 x 280)
+    ========================================================= */
+    .persona-card {
+      width: 900px;
+      height: 280px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      box-shadow: 0 16px 38px rgba(17, 17, 17, 0.06);
+    }
+
+    .pc-left {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .avatar-sk {
+      background: #e8ebff;
+      color: #2b3cff;
+      border: 2px solid #c9cfff;
+    }
+
+    .avatar-dr {
+      background: #ecfdf3;
+      color: #15803d;
+      border: 2px solid #bbf7d0;
+    }
+
+    .avatar-ao {
+      background: #07071a;
+      color: #ffffff;
+      border: 2px solid #2b3cff;
+    }
+
+    .pc-info {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pc-name-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pc-name {
+      margin: 0;
+      font-size: 38px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: #111111;
+      line-height: 1.1;
+    }
+
+    .pc-meta {
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+
+    .pc-meta .dot {
+      margin: 0 8px;
+      color: #b0b0a8;
+    }
+
+    .ai-badge {
+      align-self: flex-start;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      background: #e8ebff;
+      border: 1px solid #c9cfff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="stack">
+
+    <!-- Sarah Kim -->
+    <div id="persona-card-1" class="persona-card">
+      <div class="pc-left">
+        <div class="avatar avatar-sk" data-slot="avatar">SK</div>
+        <div class="pc-info">
+          <div class="pc-name-row">
+            <h2 class="pc-name" data-slot="name">Sarah Kim</h2>
+          </div>
+          <div class="pc-meta" data-slot="meta">
+            29 <span class="dot">·</span> QA Lead
+          </div>
+        </div>
+      </div>
+      <span class="ai-badge" data-slot="badge">AI-GEN</span>
+    </div>
+
+    <!-- Diego Ramos -->
+    <div id="persona-card-2" class="persona-card">
+      <div class="pc-left">
+        <div class="avatar avatar-dr" data-slot="avatar">DR</div>
+        <div class="pc-info">
+          <div class="pc-name-row">
+            <h2 class="pc-name" data-slot="name">Diego Ramos</h2>
+          </div>
+          <div class="pc-meta" data-slot="meta">
+            34 <span class="dot">·</span> Teacher
+          </div>
+        </div>
+      </div>
+      <span class="ai-badge" data-slot="badge">AI-GEN</span>
+    </div>
+
+    <!-- Amara Osei -->
+    <div id="persona-card-3" class="persona-card">
+      <div class="pc-left">
+        <div class="avatar avatar-ao" data-slot="avatar">AO</div>
+        <div class="pc-info">
+          <div class="pc-name-row">
+            <h2 class="pc-name" data-slot="name">Amara Osei</h2>
+          </div>
+          <div class="pc-meta" data-slot="meta">
+            26 <span class="dot">·</span> Student
+          </div>
+        </div>
+      </div>
+      <span class="ai-badge" data-slot="badge">AI-GEN</span>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+# Google Form Automator
+
+> Automated Google Form structure extractor, AI persona survey simulator, pre-filled link builder, and rate-paced batch submitter. Built as a standalone web application with zero user accounts or external database requirements.
+
+## Overview
+
+Google Form Automator allows users to paste any public Google Form URL (`docs.google.com/forms/...` or `forms.gle/...`), parse its underlying `FB_PUBLIC_LOAD_DATA_` schema into clean structured sections and questions, generate realistic human-like survey responses, edit individual answers, and submit responses individually or in rate-paced batches.
+
+---
+
+## Core Features
+
+1. **Form Structure Extraction (`/api/fetch-html`, `/api/expand-url`)**
+   - Automatically expands `forms.gle` short links.
+   - Extracts form sections (`sectionId`, `title`, `description`) and all question fields (`entryId`, `title`, `type`, `options`), including flattening multi-row grids (`multiple_choice_grid`), linear scales, dropdowns, checkboxes, dates (`YYYY-MM-DD`), and times (`HH:MM`).
+   - Includes a one-click built-in demo form (`Load Demo Form` / `Try Demo Form`) for instant testing.
+
+2. **Persona-Based Generator (`/api/generate-personas`)**
+   - Generates distinct, domain-tailored respondent personas across 7 archetypes (e.g., *The Innovator / Power User*, *The Traditional / Skeptic*, *The Pragmatic Middle*, *The Outlier / Edge Case*, *The Budget-Conscious / Value Seeker*, *The Time-Starved Professional*, *The Passionate Enthusiast*).
+   - Defines demographics (`age`, `gender`, `occupation`, `country`), `behaviors`, `mindset`, and `painPoints`.
+   - Produces strict case-sensitive option matches, consistent Likert/grid matrix ratings tied to each persona's latent traits, and natural open-ended text in the selected response language (English, Spanish, French, German, Hindi/Hinglish, Nepali/Nepanglish, or auto-detected).
+   - Interactive **Tweak Responses** modal lets users inspect and edit any persona's answers before generating links or submitting.
+
+3. **Direct Random Responses (`/api/generate-random-responses`)**
+   - Fast, uncorrelated random response generator across all extracted fields using unique per-request randomization seeds for volume and stress testing.
+
+4. **Pre-Filled URL Generation & Rate-Paced Batch Submission (`/api/submit-single-form`)**
+   - Builds Google Form pre-filled links (`?entry.<id>=<value>`) or direct auto-submission URLs (`formResponse`).
+   - Supports single-click submission per response or paced **Submit All Responses** batch execution (~1.2s–1.6s delay between submissions to respect rate limits) with real-time progress tracking.
+
+---
+
+## Design Theme & Design Language
+
+Google Form Automator follows an **editorial technical brutalist / Swiss-grid precision** design system—flat, sharp, high-contrast, and completely free of rounded corners.
+
+### Color Tokens (CSS Variables in `src/index.css`)
+
+- **Page Background (`--bg`)**: `#f2f2f0` (warm light stone)
+- **Dark Hero / Ink Surface (`--ink`)**: `#07071a` (deep midnight navy)
+- **Card / Primary Surface (`--card`)**: `#ffffff`
+- **Subtle / Table Header Surface (`--subtle`)**: `#f7f7f5`
+- **Primary Accent Blue (`--blue`)**: `#2b3cff`
+- **Primary Hover Blue (`--blue-hover`)**: `#1f2ed6`
+- **Hero Glow Blue (`--glow`)**: `#5d6dff` (used with soft glow `0 0 36px rgba(93,109,255,0.65)`)
+- **Borders**: `#cfcfcf` (`--border`), `#e3e3e3` (`--border-light`)
+- **Typography Colors**: `#111111` primary (`--text-primary`), `#555555` body (`--text-body`), `#888888` muted (`--text-muted`)
+- **Info Note Callouts**: `#eef0ff` background (`--info-bg`) with `1px solid #c9cfff` border (`--info-border`)
+- **Option Chips / Tags**: `#f7f7f5` background (`--chip-bg`), `1px solid #d8d8d4` border (`--chip-border`), `#555555` text (`--chip-text`)
+- **Question Type & Count Badges**: `#e8ebff` background (`--type-badge-bg`), `#2b3cff` text (`--type-badge-text`)
+
+### Typography
+
+- **Primary Font**: `"Inter Tight"` (weights `400`, `500`, `600`) loaded from Google Fonts.
+- **Monospace Accents**: `ui-monospace` (`SFMono-Regular`, `Menlo`, `Consolas`) reserved for table headers (`9px`, uppercase, `0.1em` letter-spacing), `entryId` identifiers, count badges, and question type labels.
+- **Display Hierarchy**:
+  - Hero Headline: `clamp(42px, 7.5vw, 84px)`, weight `400`, tight letter-spacing `-0.035em`, line-height `1.05`.
+  - Section Headings: `clamp(24px, 3.4vw, 32px)`, weight `400`, letter-spacing `-0.03em`.
+
+### Geometry & Component Architecture
+
+- **Zero-Radius Rule**: Strict `border-radius: 0 !important` across all buttons, inputs, cards, badges, chips, tables, and modals.
+- **Top Navigation**: White bar (`58px` height, `1px solid #e3e3e3` border) with geometric blue mark (`#2b3cff`) and `"Form Automator"` wordmark.
+- **Hero Stage**: Deep `#07071a` block layered behind a procedural HTML5 `<canvas>` ASCII-character field (` .:-=+*#%@` rendered in shades of `#2846ff`–`#a0b4ff`), bordered badge (`Survey automation`), display title (`Google Form Automator.`), dark URL input (`#4a4b5c` border), and inverted white `"Extract Data"` primary button.
+- **Data Tables & Cards**: Crisp `1px` bordered white containers (`#cfcfcf`), sticky `#f7f7f5` uppercase monospace headers, collapsible question previews (`Expand All`), and square bordered mode-switcher tabs where the active tab fills solid `#2b3cff`.
+- **Modals**: Centered white containers with a `3px solid #2b3cff` top accent border over a `rgba(7, 7, 26, 0.7)` dark backdrop.
+
+---
+
+## Technical Stack & Endpoints
+
+- **Frontend**: React 19, Vite 6, TypeScript, Tailwind CSS v4, Lucide Icons, Motion (`motion/react`).
+- **Backend / Serverless**: Express (`server.ts` locally, `api/index.ts` on Vercel) integrating NVIDIA NIM (`nvidia/nemotron-3.5-lightning-30b-a3b` via `https://integrate.api.nvidia.com/v1/chat/completions`) with multi-key rotation and JSON normalization.
+- **Routes**:
+  - `GET /api/health` — API key pool status check
+  - `GET /api/expand-url?url=...` — Short Google Form URL expander
+  - `GET /api/fetch-html?url=...` — Google Form schema parser
+  - `POST /api/generate-personas` — AI persona + answer generator
+  - `POST /api/generate-random-responses` — Independent random answer generator
+  - `POST /api/submit-single-form` — Direct single form submission proxy
+  - `GET /r/:token` — Base64url masked redirect handler

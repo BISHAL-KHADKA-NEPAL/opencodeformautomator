@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scene 3 — Extraction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --scene-bg: #F6F5F1;
+      --blue: #2b3cff;
+      --ink: #111111;
+      --gform-purple: #673ab7;
+      --gform-bg: #f0ebf8;
+      --green: #16a34a;
+      --green-bright: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 48px 32px;
+      background-color: var(--scene-bg);
+      font-family: "Inter Tight", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .scene-board {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 48px;
+    }
+
+    .row-pair {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 40px;
+    }
+
+    .pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    /* =========================================================
+       #4 url-pill-mini (660 x 96)
+    ========================================================= */
+    .url-pill-mini {
+      width: 660px;
+      height: 96px;
+      background: #ffffff;
+      border: 1.5px solid #d4d3ce;
+      border-radius: 999px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(17, 17, 17, 0.05);
+    }
+
+    .url-pill-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .url-pill-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: #111111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .url-pill-text span {
+      color: #777777;
+      font-weight: 400;
+    }
+
+    .url-pill-tag {
+      background: #e8ebff;
+      color: var(--blue);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       #5 google-form-mock (440 x 820) — Authentic Google Forms
+    ========================================================= */
+    .google-form-mock {
+      width: 440px;
+      height: 820px;
+      background: var(--gform-bg);
+      border: 1px solid #dadce0;
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-family: "Roboto", "Inter Tight", sans-serif;
+      box-shadow: 0 18px 40px rgba(17, 17, 17, 0.08);
+      overflow: hidden;
+    }
+
+    .gf-header-card {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .gf-top-stripe {
+      height: 10px;
+      background: var(--gform-purple);
+    }
+
+    .gf-header-body {
+      padding: 16px 20px 14px;
+    }
+
+    .gf-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 400;
+      color: #202124;
+      letter-spacing: -0.01em;
+    }
+
+    .gf-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: #5f6368;
+      line-height: 1.45;
+    }
+
+    .gf-req-note {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f3f4;
+      font-size: 11.5px;
+      color: #d93025;
+    }
+
+    .gf-question-card {
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gf-q-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #202124;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .gf-star { color: #d93025; }
+
+    .gf-short-input {
+      width: 65%;
+      border: 0;
+      border-bottom: 1px solid #dadce0;
+      padding: 6px 0;
+      font-size: 13px;
+      color: #80868b;
+    }
+
+    .gf-option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .gf-option-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #202124;
+    }
+
+    .gf-radio {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2px solid #5f6368;
+      flex-shrink: 0;
+    }
+
+    .gf-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px 2px;
+    }
+
+    .gf-submit-btn {
+      background: var(--green);
+      color: #ffffff;
+      border: 0;
+      border-radius: 4px;
+      padding: 10px 24px;
+      font-family: "Roboto", sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+    }
+
+    .gf-clear-text {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gform-purple);
+    }
+
+    /* =========================================================
+       #6 extracted-panel (460 x 820) — Dark #111 Panel
+    ========================================================= */
+    .extracted-panel {
+      width: 460px;
+      height: 820px;
+      background: #111111;
+      border: 1px solid #262626;
+      border-radius: 14px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      color: #ffffff;
+      box-shadow: 0 22px 48px rgba(17, 17, 17, 0.16);
+    }
+
+    .ep-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid #242424;
+    }
+
+    .ep-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ep-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green-bright);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.75);
+    }
+
+    .ep-header-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+    }
+
+    .ep-count {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #888888;
+      background: #1c1c1c;
+      border: 1px solid #2e2e2e;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .ep-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .ep-row {
+      background: #18181c;
+      border: 1px solid #2a2a32;
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ep-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ep-q-type {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8a94ff;
+    }
+
+    .ep-q-name {
+      font-size: 17px;
+      font-weight: 500;
+      color: #f5f5f5;
+      line-height: 1.35;
+    }
+
+    .ep-entry-chip {
+      align-self: flex-start;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #a5b4fc;
+      background: rgba(43, 60, 255, 0.16);
+      border: 1px solid rgba(93, 109, 255, 0.35);
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+
+    .ep-footer {
+      margin-top: auto;
+      padding-top: 18px;
+      border-top: 1px solid #242424;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #777777;
+    }
+
+    .ep-status-ok {
+      color: var(--green-bright);
+    }
+
+    /* =========================================================
+       #7 fly-question-pill x3 (300 x 64)
+    ========================================================= */
+    .fly-question-pill {
+      width: 300px;
+      height: 64px;
+      background: #ffffff;
+      border: 1px solid #d4d3ce;
+      border-radius: 10px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 10px 24px rgba(17, 17, 17, 0.08);
+      font-size: 13px;
+      font-weight: 500;
+      color: #111111;
+    }
+
+    .fly-arrow {
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .fly-entry {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      background: #e8ebff;
+      padding: 4px 8px;
+      border-radius: 5px;
+    }
+
+    /* =========================================================
+       #8 stat-counter-chip (760 x 110) — Black Pill
+    ========================================================= */
+    .stat-counter-chip {
+      width: 760px;
+      height: 110px;
+      background: #0a0a0c;
+      color: #ffffff;
+      border: 1px solid #222228;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 0 36px;
+      box-shadow: 0 18px 42px rgba(10, 10, 12, 0.18);
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-sep {
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .stat-accent {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px;
+      color: #8a94ff;
+    }
+  </style>
+</head>
+<body>
+  <div class="scene-board">
+
+    <!-- #4 url-pill-mini (660x96) -->
+    <div id="url-pill-mini" class="url-pill-mini">
+      <div class="url-pill-left">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2b3cff" stroke-width="2.2">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <div class="url-pill-text">
+          <span>docs.google.com/forms/d/e/</span>1FAIpQLSc9xK2mQpR/viewform
+        </div>
+      </div>
+      <div class="url-pill-tag">Form Linked</div>
+    </div>
+
+    <!-- #5 google-form-mock (440x820) & #6 extracted-panel (460x820) -->
+    <div class="row-pair">
+      <!-- #5 google-form-mock -->
+      <div id="google-form-mock" class="google-form-mock">
+        <div class="gf-header-card">
+          <div class="gf-top-stripe"></div>
+          <div class="gf-header-body">
+            <h1 class="gf-title">Customer Feedback Survey</h1>
+            <p class="gf-desc">Help us improve your experience. Takes less than 2 minutes.</p>
+            <div class="gf-req-note">* Indicates required question</div>
+          </div>
+        </div>
+
+        <!-- Question Block 1 -->
+        <div class="gf-question-card" data-slot="gf-question-1">
+          <div class="gf-q-label">Your name <span class="gf-star">*</span></div>
+          <div class="gf-short-input">Your answer</div>
+        </div>
+
+        <!-- Question Block 2 -->
+        <div class="gf-question-card" data-slot="gf-question-2">
+          <div class="gf-q-label">Overall experience <span class="gf-star">*</span></div>
+          <div class="gf-option-list">
+            <div class="gf-option-row"><span class="gf-radio"></span><span>Excellent</span></div>
+            <div class="gf-option-row"><span class="gf-radio"></span><span>Good</span></div>
+            <div class="gf-option-row"><span class="gf-radio"></span><span>Average</span></div>
+            <div class="gf-option-row"><span class="gf-radio"></span><span>Needs improvement</span></div>
+          </div>
+        </div>
+
+        <!-- Question Block 3 -->
+        <div class="gf-question-card" data-slot="gf-question-3">
+          <div class="gf-q-label">Would you recommend us? <span class="gf-star">*</span></div>
+          <div class="gf-option-list">
+            <div class="gf-option-row"><span class="gf-radio"></span><span>Strongly agree</span></div>
+            <div class="gf-option-row"><span class="gf-radio"></span><span>Agree</span></div>
+            <div class="gf-option-row"><span class="gf-radio"></span><span>Neutral</span></div>
+            <div class="gf-option-row"><span class="gf-radio"></span><span>Disagree</span></div>
+          </div>
+        </div>
+
+        <div class="gf-footer">
+          <button class="gf-submit-btn" type="button">Submit</button>
+          <span class="gf-clear-text">Clear form</span>
+        </div>
+      </div>
+
+      <!-- #6 extracted-panel -->
+      <div id="extracted-panel" class="extracted-panel">
+        <div class="ep-header">
+          <div class="ep-title-group">
+            <span class="ep-dot"></span>
+            <span class="ep-header-label">EXTRACTED</span>
+          </div>
+          <span class="ep-count">3 FIELDS</span>
+        </div>
+
+        <div class="ep-rows">
+          <div class="ep-row" data-slot="extracted-row-1">
+            <div class="ep-row-top">
+              <span class="ep-q-type">short_text</span>
+            </div>
+            <div class="ep-q-name">Your name</div>
+            <div class="ep-entry-chip">entry.10419283</div>
+          </div>
+
+          <div class="ep-row" data-slot="extracted-row-2">
+            <div class="ep-row-top">
+              <span class="ep-q-type">multiple_choice</span>
+            </div>
+            <div class="ep-q-name">Overall experience</div>
+            <div class="ep-entry-chip">entry.48201944</div>
+          </div>
+
+          <div class="ep-row" data-slot="extracted-row-3">
+            <div class="ep-row-top">
+              <span class="ep-q-type">linear_scale</span>
+            </div>
+            <div class="ep-q-name">Would you recommend us?</div>
+            <div class="ep-entry-chip">entry.91827364</div>
+          </div>
+        </div>
+
+        <div class="ep-footer">
+          <span>FB_PUBLIC_LOAD_DATA_</span>
+          <span class="ep-status-ok">READY ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- #7 fly-question-pill x3 (300x64 each) -->
+    <div class="pills-row">
+      <div id="fly-question-pill-1" class="fly-question-pill">
+        <span>Your name</span>
+        <span class="fly-arrow">→</span>
+        <span class="fly-entry">entry.1041</span>
+      </div>
+
+      <div id="fly-question-pill-2" class="fly-question-pill">
+        <span>Experience</span>
+        <span class="fly-arrow">→</span>
+        <span class="fly-entry">entry.4820</span>
+      </div>
+
+      <div id="fly-question-pill-3" class="fly-question-pill">
+        <span>Recommend</span>
+        <span class="fly-arrow">→</span>
+        <span class="fly-entry">entry.9182</span>
+      </div>
+    </div>
+
+    <!-- #8 stat-counter-chip (760x110) -->
+    <div id="stat-counter-chip" class="stat-counter-chip">
+      <span>3 questions</span>
+      <span class="stat-sep">·</span>
+      <span>3 IDs</span>
+      <span class="stat-sep">·</span>
+      <span class="stat-accent">0.4s</span>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ghost-cursor</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background-color: #050505;
+    }
+    .cursor-wrap {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+    }
+    .cursor-svg {
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
+    }
+  </style>
+</head>
+<body>
+  <div id="ghost-cursor" class="cursor-wrap">
+    <!-- 54px crisp geometric ghost cursor (sharp 0px corners, tip at top-left) -->
+    <svg class="cursor-svg" width="54" height="54" viewBox="0 0 54 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer dark halo stroke for contrast over bright/card edges -->
+      <path
+        d="M9 5L44 26.5L26.5 30L18.5 47L9 5Z"
+        fill="#FFFFFF"
+        stroke="#050505"
+        stroke-width="3.5"
+        stroke-linejoin="miter"
+      />
+      <!-- Inner subtle ghost bevel / precision accent -->
+      <path
+        d="M12.5 11.2L37.5 26.6L24.8 29.1L18.8 41.8L12.5 11.2Z"
+        fill="#F4F5FA"
+      />
+      <!-- Sharp #2b3cff indicator dot near tail -->
+      <rect x="21" y="23" width="4" height="4" fill="#2B3CFF"/>
+    </svg>
+  </div>
+</body>
+</html>
