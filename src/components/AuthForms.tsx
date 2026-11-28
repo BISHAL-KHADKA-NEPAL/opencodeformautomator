@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { planName } from '../lib/plans';
 import { Loader2, Eye, EyeOff, Mail, Lock, User, AlertCircle, CheckCircle2, Github, Chrome } from 'lucide-react';
 
 interface AuthFormProps {
@@ -331,7 +332,7 @@ interface UserMenuProps {
 }
 
 export function UserMenu({ onProfileClick, onSignInClick }: UserMenuProps) {
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, quota, signOut } = useAuth();
   const [open, setOpen] = useState(false);
 
   // Show sign-in button when not authenticated
@@ -369,12 +370,22 @@ export function UserMenu({ onProfileClick, onSignInClick }: UserMenuProps) {
               <p className="font-medium text-[#111] text-sm">{user.user_metadata?.full_name || 'User'}</p>
               <p className="text-xs text-[#888] truncate">{user.email}</p>
               {profile && (
-                <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium rounded-full 
-                  {profile.subscription_tier === 'free' ? 'bg-[#f3f4f6] text-[#6b7280]' : 
-                   profile.subscription_tier === 'pro' ? 'bg-[#dbeafe] text-[#2563eb]' : 
-                   'bg-[#f3e8ff] text-[#9333ea]'}">
-                  {profile.subscription_tier?.toUpperCase() || 'FREE'}
-                </span>
+                <>
+                  <span className={`inline-block mt-1 px-2 py-0.5 text-xs font-medium rounded-full ${
+                    quota.plan === 'pro'
+                      ? 'bg-[#dbeafe] text-[#2563eb]'
+                      : quota.plan === 'standard'
+                      ? 'bg-[#f3e8ff] text-[#9333ea]'
+                      : 'bg-[#f3f4f6] text-[#6b7280]'
+                  }`}>
+                    {planName(quota.plan).toUpperCase()}
+                  </span>
+                  <p className="text-[11px] text-[#888] mt-1.5">
+                    {quota.unlimited
+                      ? 'Unlimited submissions'
+                      : `${quota.remaining ?? 0} of ${quota.limit} requests left today`}
+                  </p>
+                </>
               )}
             </div>
             

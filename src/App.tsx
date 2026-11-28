@@ -2390,10 +2390,10 @@ export default function App() {
                     Change Password
                   </button>
                   <button
-                    onClick={() => { setShowProfileModal(false); window.location.href = '/profile'; }}
+                    onClick={() => { setShowProfileModal(false); window.location.href = '/dashboard'; }}
                     className="w-full px-4 py-2 text-left text-sm text-[#111] hover:bg-[#f0f0f0] rounded-lg transition-colors"
                   >
-                    View Full Profile
+                    Open Dashboard
                   </button>
                 </div>
               </div>
