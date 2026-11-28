@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { Loader2, Eye, EyeOff, Mail, Lock, User, AlertCircle, CheckCircle2, Github, Chrome } from 'lucide-react';
 
 interface AuthFormProps {
-  mode: 'signin' | 'signup' | 'reset';
+  mode: 'signin' | 'signup' | 'reset' | 'profile';
   onSwitchMode: (mode: 'signin' | 'signup' | 'reset') => void;
 }
 
@@ -93,7 +93,11 @@ export function AuthForm({ mode, onSwitchMode }: AuthFormProps) {
     setIsLoading(false);
   };
 
-  if (user && mode !== 'reset') {
+  // Only show logged-in view if explicitly in 'profile' mode or similar
+  // When user explicitly opens signin/signup/reset modal, always show the form
+  const showLoggedInView = user && mode === 'profile';
+
+  if (showLoggedInView) {
     return (
       <div className="bg-white border border-[#e3e3e3] rounded-xl p-6 max-w-md w-full mx-auto">
         <div className="flex items-center gap-4 mb-6">
@@ -323,13 +327,27 @@ export function AuthForm({ mode, onSwitchMode }: AuthFormProps) {
 // User Profile Dropdown Component
 interface UserMenuProps {
   onProfileClick?: () => void;
+  onSignInClick?: () => void;
 }
 
-export function UserMenu({ onProfileClick }: UserMenuProps) {
+export function UserMenu({ onProfileClick, onSignInClick }: UserMenuProps) {
   const { user, profile, signOut } = useAuth();
   const [open, setOpen] = useState(false);
 
-  if (!user) return null;
+  // Show sign-in button when not authenticated
+  if (!user) {
+    return (
+      <button
+        onClick={onSignInClick}
+        className="px-4 py-2 bg-[#2b3cff] text-white text-sm font-medium rounded-lg hover:bg-[#1a2bd4] transition-colors flex items-center gap-2"
+      >
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg>
+        Sign In
+      </button>
+    );
+  }
 
   return (
     <div className="relative">

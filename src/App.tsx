@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, Loader2, AlertCircle, LayoutList, FileQuestion, Code, Copy, CheckCircle2, Users, CheckSquare, Square, Zap, RotateCcw, ExternalLink, Send, X, Shuffle, Info, KeyRound, HelpCircle, ChevronDown, ChevronUp, ChevronsDown, ChevronsUp, Maximize2, Minimize2, Calendar, Clock, Edit2, User, LogOut, Settings, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from './context/AuthContext';
-import { UserMenu } from './components/AuthForms';
+import { UserMenu, AuthForm } from './components/AuthForms';
 import { profiles } from './lib/supabase';
 
 interface FormSection {
@@ -686,6 +686,8 @@ export default function App() {
 
   // Auth-related state
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState<'signin' | 'signup' | 'reset'>('signin');
 
   useEffect(() => {
     const cv = canvasRef.current;
@@ -1429,7 +1431,10 @@ export default function App() {
             <span>Form Automator</span>
           </div>
           <div className="flex items-center gap-3">
-            <UserMenu onProfileClick={() => setShowProfileModal(true)} />
+            <UserMenu 
+              onProfileClick={() => setShowProfileModal(true)}
+              onSignInClick={() => { setAuthMode('signin'); setShowAuthModal(true); }}
+            />
           </div>
         </nav>
 
@@ -2326,6 +2331,25 @@ export default function App() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Auth Modal (Sign In / Sign Up / Reset Password) */}
+      {showAuthModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#07071a]/70">
+          <div className="bg-white border border-[#cfcfcf] border-t-[3px] border-t-[var(--blue)] p-6 max-w-md w-full relative shadow-2xl max-h-[90vh] overflow-y-auto">
+            <button
+              onClick={() => setShowAuthModal(false)}
+              className="absolute top-4 right-4 text-[#888] hover:text-[#111] transition-colors cursor-pointer"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <AuthForm 
+              mode={authMode} 
+              onSwitchMode={(mode) => setAuthMode(mode)} 
+            />
           </div>
         </div>
       )}
