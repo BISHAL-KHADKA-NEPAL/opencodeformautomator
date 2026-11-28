@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Link, Loader2, AlertCircle, LayoutList, FileQuestion, Code, Copy, CheckCircle2, Users, CheckSquare, Square, Zap, RotateCcw, ExternalLink, Send, X, Shuffle, Info, KeyRound, HelpCircle, ChevronDown, ChevronUp, ChevronsDown, ChevronsUp, Maximize2, Minimize2, Calendar, Clock, Edit2 } from 'lucide-react';
+import { Link, Loader2, AlertCircle, LayoutList, FileQuestion, Code, Copy, CheckCircle2, Users, CheckSquare, Square, Zap, RotateCcw, ExternalLink, Send, X, Shuffle, Info, KeyRound, HelpCircle, ChevronDown, ChevronUp, ChevronsDown, ChevronsUp, Maximize2, Minimize2, Calendar, Clock, Edit2, User, LogOut, Settings, Shield } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { useAuth } from './context/AuthContext';
+import { UserMenu } from './components/AuthForms';
+import { profiles } from './lib/supabase';
 
 interface FormSection {
   id?: string | number;
@@ -648,6 +651,7 @@ const generateClientPersonas = (questions: any[], count: number, language: strin
 };
 
 export default function App() {
+  const { user, profile, loading: authLoading, canSubmitForm } = useAuth();
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -679,6 +683,9 @@ export default function App() {
 
   const [isDifferenceModalOpen, setIsDifferenceModalOpen] = useState(false);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+
+  // Auth-related state
+  const [showProfileModal, setShowProfileModal] = useState(false);
 
   useEffect(() => {
     const cv = canvasRef.current;
@@ -1197,6 +1204,20 @@ export default function App() {
 
   const handleSubmitAllResponses = async () => {
     if (generatedUrls.length === 0) return;
+    
+    // Check monthly form limit for authenticated users
+    if (user && profile) {
+      const remaining = (profile.monthly_form_limit || 100) - (profile.forms_submitted_this_month || 0);
+      if (remaining <= 0) {
+        setError('Monthly form limit reached. Please upgrade your plan or wait for next month.');
+        return;
+      }
+      if (generatedUrls.length > remaining) {
+        setError(`You have ${remaining} submissions remaining this month, but tried to submit ${generatedUrls.length}. Please reduce the number or upgrade.`);
+        return;
+      }
+    }
+    
     setIsSubmittingAll(true);
     setSubmitSuccess(null);
     setError(null);
@@ -1232,6 +1253,14 @@ export default function App() {
         if (res.ok && data?.success) {
           successCount++;
           setSubmittingStatuses(prev => ({ ...prev, [i]: 'success' }));
+          // Increment forms submitted count for authenticated users
+          if (user) {
+            try {
+              await profiles.incrementFormsSubmitted(user.id);
+            } catch (err) {
+              console.warn('Failed to increment forms submitted count:', err);
+            }
+          }
         } else {
           failCount++;
           lastFailReason = data?.error || `HTTP ${res.status}: Google Forms did not confirm recording the response.`;
@@ -1277,6 +1306,16 @@ export default function App() {
   };
 
   const handleSubmitSingleResponse = async (index: number, originalUrl: string) => {
+    // Check monthly form limit for authenticated users
+    if (user && profile) {
+      const remaining = (profile.monthly_form_limit || 100) - (profile.forms_submitted_this_month || 0);
+      if (remaining <= 0) {
+        setError('Monthly form limit reached. Please upgrade your plan or wait for next month.');
+        setSubmittingStatuses(prev => ({ ...prev, [index]: 'error' }));
+        return;
+      }
+    }
+
     setSubmittingStatuses(prev => ({ ...prev, [index]: 'loading' }));
     setError(null);
     const targetUrl = convertToAutoSubmissionUrl(originalUrl, questions, sections);
@@ -1290,6 +1329,14 @@ export default function App() {
 
       if (res.ok && data?.success) {
         setSubmittingStatuses(prev => ({ ...prev, [index]: 'success' }));
+        // Increment forms submitted count for authenticated users
+        if (user) {
+          try {
+            await profiles.incrementFormsSubmitted(user.id);
+          } catch (err) {
+            console.warn('Failed to increment forms submitted count:', err);
+          }
+        }
       } else {
         setSubmittingStatuses(prev => ({ ...prev, [index]: 'error' }));
         setError(data?.error || `Response #${index + 1} was rejected by Google Forms (HTTP ${res.status}).`);
@@ -1380,6 +1427,9 @@ export default function App() {
               <path d="M0 4 5 0h17v7H9l-4 3H0zM22 16l-5 4H0v-7h13l4-3h5z"/>
             </svg>
             <span>Form Automator</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <UserMenu onProfileClick={() => setShowProfileModal(true)} />
           </div>
         </nav>
 
@@ -2187,6 +2237,98 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Profile Modal */}
+      {showProfileModal && user && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#07071a]/70">
+          <div className="bg-white border border-[#cfcfcf] border-t-[3px] border-t-[var(--blue)] p-6 max-w-md w-full relative shadow-2xl max-h-[90vh] overflow-y-auto">
+            <button
+              onClick={() => setShowProfileModal(false)}
+              className="absolute top-4 right-4 text-[#888] hover:text-[#111] transition-colors cursor-pointer"
+              aria-label="Close"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-4 mb-6">
+              <div className="w-20 h-20 bg-gradient-to-br from-[#2b3cff] to-[#6c5ce7] rounded-full flex items-center justify-center text-white font-bold text-2xl">
+                {user.user_metadata?.full_name?.[0] || user.email?.[0]?.toUpperCase() || 'U'}
+              </div>
+              <div>
+                <h2 className="text-xl font-medium text-[#111]">{user.user_metadata?.full_name || 'User'}</h2>
+                <p className="text-sm text-[#888]">{user.email}</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div className="p-4 bg-[#f7f7f5] border border-[#e3e3e3] rounded-lg">
+                <h3 className="font-semibold text-[#111] mb-3 flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-[#2b3cff]" />
+                  Subscription
+                </h3>
+                <div className="flex items-center justify-between">
+                  <span className="text-[#555]">Current Plan</span>
+                  <span className={`px-3 py-1 text-sm font-semibold rounded-full ${
+                    profile?.subscription_tier === 'free' ? 'bg-[#f3f4f6] text-[#6b7280]' :
+                    profile?.subscription_tier === 'pro' ? 'bg-[#dbeafe] text-[#2563eb]' :
+                    'bg-[#f3e8ff] text-[#9333ea]'
+                  }`}>
+                    {(profile?.subscription_tier || 'FREE').toUpperCase()}
+                  </span>
+                </div>
+                {profile?.subscription_tier === 'free' && (
+                  <button className="mt-3 w-full text-sm text-[#2b3cff] hover:underline">Upgrade to Pro</button>
+                )}
+              </div>
+
+              {profile && (
+                <div className="p-4 bg-[#f7f7f5] border border-[#e3e3e3] rounded-lg">
+                  <h3 className="font-semibold text-[#111] mb-3 flex items-center gap-2">
+                    <FileQuestion className="w-4 h-4 text-[#2b3cff]" />
+                    Monthly Usage
+                  </h3>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[#555]">Forms Submitted</span>
+                    <span className="font-semibold text-[#111]">
+                      {profile.forms_submitted_this_month || 0} / {profile.monthly_form_limit || 100}
+                    </span>
+                  </div>
+                  <div className="w-full h-2 bg-[#e3e3e3] rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#2b3cff] rounded-full transition-all duration-300"
+                      style={{
+                        width: `${Math.min(100, ((profile.forms_submitted_this_month || 0) / (profile.monthly_form_limit || 100)) * 100)}%`
+                      }}
+                    />
+                  </div>
+                  <p className="text-xs text-[#888] mt-1">Resets on 1st of each month</p>
+                </div>
+              )}
+
+              <div className="p-4 bg-[#f7f7f5] border border-[#e3e3e3] rounded-lg">
+                <h3 className="font-semibold text-[#111] mb-3 flex items-center gap-2">
+                  <Settings className="w-4 h-4 text-[#2b3cff]" />
+                  Account Actions
+                </h3>
+                <div className="space-y-2">
+                  <button
+                    onClick={() => { setShowProfileModal(false); window.location.href = '/auth/reset-password'; }}
+                    className="w-full px-4 py-2 text-left text-sm text-[#111] hover:bg-[#f0f0f0] rounded-lg transition-colors"
+                  >
+                    Change Password
+                  </button>
+                  <button
+                    onClick={() => { setShowProfileModal(false); window.location.href = '/profile'; }}
+                    className="w-full px-4 py-2 text-left text-sm text-[#111] hover:bg-[#f0f0f0] rounded-lg transition-colors"
+                  >
+                    View Full Profile
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
